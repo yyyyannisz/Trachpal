@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TrachPal Connected Demo</title>
+<meta name="claude:search" content="Side-by-side prototype of a caregiver phone app and a clinician dashboard for pediatric tracheostomy home training. Actions on one side show up on the other: shared practice sessions and questions reach the care team, while care-plan updates, replies and sign-offs reach the family. Teal phone and desktop dashboard joined by an animated connector; demo data only.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#e6eded;--ink:#173d41;--muted:#5f7276;--teal:#0f6b63;--teal-soft:#d6ebe6;--line:#c9d6d5;--card:#ffffff;--amber:#9a6b14;--amber-soft:#fbefd2;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0e1b1c;--ink:#d8e8e8;--muted:#8fa7a8;--teal:#2bb3a6;--teal-soft:#16332f;--line:#29403f;--card:#1a2d2f;--amber:#e0b062;--amber-soft:#2a2214;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1b1c;--ink:#d8e8e8;--muted:#8fa7a8;--teal:#2bb3a6;--teal-soft:#16332f;--line:#29403f;--card:#1a2d2f;--amber:#e0b062;--amber-soft:#2a2214;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,-apple-system,sans-serif;margin:0;display:flex;flex-direction:column;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.top{padding-block:14px 10px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.brand{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 300px}
+.eyebrow{font-size:11px;font-weight:600;color:var(--teal)}
+h1{font-size:20px;line-height:1.2;margin:0;font-weight:700;text-wrap:balance}
+.sub{font-size:12px;color:var(--muted);margin:0;max-width:62ch}
+.tries{display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.tries li{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 5px;font-size:11px}
+.tries li b{display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:20px;padding:0 8px;border-radius:99px;font-size:10px;font-weight:700}
+.tries li b.ph{background:var(--teal-soft);color:var(--teal)}
+.tries li b.db{background:var(--amber-soft);color:var(--amber)}
+.reset{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:8px 13px;font:600 12px 'Inter',sans-serif;cursor:pointer;min-height:36px}
+.reset:hover{border-color:var(--teal);color:var(--teal)}
+.reset:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,400px) 150px minmax(0,1fr);padding-block:4px 12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.pane{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px}
+.pane-lbl{font-size:11px;font-weight:700;color:var(--muted);padding-left:4px}
+.pane-lbl i{font-style:normal;font-weight:500}
+.frame-box{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:16px}
+.frame-box iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:transparent}
+.conn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 8px}
+.wire{position:relative;width:100%;height:4px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 14px)}
+.packet{position:absolute;top:50%;left:0;width:24px;height:24px;margin-top:-12px;border-radius:8px;background:var(--teal);box-shadow:0 0 0 5px var(--teal-soft);opacity:0;display:flex;align-items:center;justify-content:center;color:#fff}
+.packet.amber{background:var(--amber);box-shadow:0 0 0 5px var(--amber-soft)}
+.packet svg{width:13px;height:13px}
+.conn.to-cl .packet{animation:flyR 1s cubic-bezier(.5,0,.3,1) 1}
+.conn.to-cg .packet{animation:flyL 1s cubic-bezier(.5,0,.3,1) 1}
+@keyframes flyR{0%{left:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:calc(100% - 24px);opacity:0}}
+@keyframes flyL{0%{left:calc(100% - 24px);opacity:0}15%{opacity:1}85%{opacity:1}100%{left:0;opacity:0}}
+.conn-state{font-size:11px;line-height:1.4;color:var(--muted);text-align:center}
+.conn-state strong{display:block;color:var(--ink);font-size:12px}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;width:100%}
+.log li{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:10px;line-height:1.35;color:var(--muted)}
+.log li b{display:block;font-size:11px;color:var(--ink);font-weight:600}
+.log li.cg b::before{content:"← ";color:var(--amber)}
+.log li.cl b::after{content:" →";color:var(--teal)}
+.foot{font-size:11px;color:var(--muted);text-align:center;margin:0;padding-block:0 10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (max-width:980px){
+ html,body{height:auto}
+ .stage{flex:none;grid-template-columns:minmax(0,1fr)}
+ .pane.cg .frame-box{height:760px;flex:none}
+ .pane.cl .frame-box{flex:none}
+ .conn{padding:14px 0}
+ .wire{display:none}
+ .log{max-width:420px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="eyebrow">TrachPal · one system, two sides</span>
+    <h1>What families do at home reaches the care team, and back</h1>
+    <p class="sub">The phone and the dashboard below are connected. Demo data only.</p>
+  </div>
+  <ul class="tries" aria-label="Things to try">
+    <li><b class="ph">Phone</b>Practice suctioning, then share it</li>
+    <li><b class="ph">Phone</b>Tap “Ask a question” on any step</li>
+    <li><b class="db">Dashboard</b>Change Liam’s care plan or sign off a skill</li>
+  </ul>
+  <button class="reset" id="reset" type="button">Reset demo</button>
+</header>
+
+<main class="stage">
+  <section class="pane cg" aria-label="Caregiver app">
+    <div class="pane-lbl">Caregiver app <i>· Chen family’s phone</i></div>
+    <div class="frame-box" id="box-cg"><iframe id="f-cg" title="TrachPal caregiver app" src="caregiver.html#system"></iframe></div>
+  </section>
+  <div class="conn" id="conn" aria-live="polite">
+    <div class="wire"><div class="packet" id="packet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div></div>
+    <div class="conn-state" id="conn-state"><strong>Connected</strong>Waiting for activity on either side</div>
+    <ul class="log" id="log"></ul>
+  </div>
+  <section class="pane cl" aria-label="Clinician dashboard">
+    <div class="pane-lbl">Clinician dashboard <i>· care team at the hospital</i></div>
+    <div class="frame-box" id="box-cl"><iframe id="f-cl" title="TrachPal clinician dashboard" src="clinician.html#system"></iframe></div>
+  </section>
+</main>
+<p class="foot">Prototype with fictional data. The connection is simulated in the browser; a real product would sync through a secure, privacy-reviewed service. Not clinical guidance.</p>
+
+<script>
+{
+  const NAT = { cg: [440, 846], cl: [1384, 900] };
+  const SK = { stoma: 'Stoma care', ties: 'Trach tie change', suction: 'Suctioning', tube: 'Tube change' };
+  const WHO = { mei: 'Mei', david: 'David', lin: 'Grandma Lin' };
+  const fcg = document.getElementById('f-cg'), fcl = document.getElementById('f-cl');
+  const conn = document.getElementById('conn'), state = document.getElementById('conn-state'), log = document.getElementById('log'), packet = document.getElementById('packet');
+  const LABELS = {
+    'trachpal:share':    ['cl', 'Practice summary', p => 'Confidence ' + p.confidence + '/5 · ' + ((p.flagged || []).length ? p.flagged.length + ' flagged step' + (p.flagged.length === 1 ? '' : 's') : 'no flags')],
+    'trachpal:question': ['cl', 'Question', p => 'Step ' + ((+p.step || 0) + 1) + ' · from ' + String((p.caregiver || {}).name || 'caregiver')],
+    'trachpal:careplan': ['cg', 'Care plan update', p => (p.changes || []).length + ' change' + ((p.changes || []).length === 1 ? '' : 's') + ' for Liam'],
+    'trachpal:reply':    ['cg', 'Reply', p => 'From ' + String(p.from || 'care team')],
+    'trachpal:signoff':  ['cg', 'Skill signed off', p => (SK[p.skill] || 'Skill') + ' · ' + (WHO[p.caregiver] || 'caregiver')]
+  };
+  function fit() {
+    const narrow = window.matchMedia('(max-width:980px)').matches;
+    [['cg', fcg, 'box-cg'], ['cl', fcl, 'box-cl']].forEach(([k, f, box]) => {
+      const b = document.getElementById(box), [w, h] = NAT[k];
+      f.style.width = w + 'px'; f.style.height = h + 'px';
+      let s;
+      if (narrow && k === 'cl') { s = b.clientWidth / w; b.style.height = Math.round(h * s) + 'px'; }
+      else { b.style.height = ''; s = Math.min(b.clientWidth / w, b.clientHeight / h); }
+      const left = Math.max(0, (b.clientWidth - w * s) / 2);
+      f.style.transform = 'translate(' + left + 'px,0) scale(' + s + ')';
+    });
+  }
+  function addLog(dir, title, detail) {
+    const li = document.createElement('li');
+    li.className = dir;
+    const b = document.createElement('b'); b.textContent = title;
+    const t = document.createElement('span'); t.textContent = detail + ' · ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    li.append(b, t);
+    log.prepend(li);
+    while (log.children.length > 4) log.lastChild.remove();
+  }
+  window.addEventListener('message', e => {
+    const d = e.data;
+    if (!d || typeof d !== 'object' || !LABELS[d.type]) return;
+    const fromCg = e.source === fcg.contentWindow, fromCl = e.source === fcl.contentWindow;
+    const [to, title, detail] = LABELS[d.type];
+    if ((to === 'cl' && !fromCg) || (to === 'cg' && !fromCl)) return;
+    conn.classList.remove('to-cl', 'to-cg'); void conn.offsetWidth;
+    conn.classList.add(to === 'cl' ? 'to-cl' : 'to-cg');
+    packet.classList.toggle('amber', to === 'cg');
+    let info = '';
+    try { info = detail(d.payload || {}); } catch (err) { info = ''; }
+    setTimeout(() => {
+      (to === 'cl' ? fcl : fcg).contentWindow.postMessage(d, '*');
+      state.innerHTML = '';
+      const st = document.createElement('strong'); st.textContent = title + ' sent';
+      state.append(st, document.createTextNode(to === 'cl' ? 'Phone → care team' : 'Care team → phone'));
+      addLog(to === 'cl' ? 'cl' : 'cg', title, info);
+    }, 850);
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    try { fcg.contentWindow.location.reload(); fcl.contentWindow.location.reload(); } catch (err) { fcg.src = fcg.src; fcl.src = fcl.src; }
+    log.innerHTML = '';
+    state.innerHTML = '<strong>Connected</strong>Waiting for activity on either side';
+  });
+  window.addEventListener('resize', fit);
+  const ro = new ResizeObserver(fit); ro.observe(document.querySelector('.stage'));
+  fit();
+}
+</script>
+</body>
+</html>
