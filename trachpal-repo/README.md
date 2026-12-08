@@ -25,24 +25,26 @@ Each file is self-contained. Open it in a browser, or use the GitHub Pages link 
 ## What's in the caregiver app
 
 - **Next step on Home**: one clear thing to do next for each caregiver
-- **Guided practice**: picture-first steps with the child's own numbers (catheter size, depth, suction pressure) from the care plan
+- **Guided practice**: picture-first suctioning steps based on the care team's Tracheostomy Skills Summary, with the child's own numbers from the care plan
 - **Ask a question**: send a question about a step and get the care team's reply in the app
 - **Family profiles**: each caregiver has their own ready-for-home checklist and settings
 - **Personal settings**: text size, and pictures-first or full-text steps
 - **My notes**: private reminders and notes, tagged by skill and step
 - **Hands-free practice**: steps read aloud with voice commands (simulated in this prototype)
-- **Library**: videos, picture guides and handouts organized by skill
+- **Library**: the care team's steps for every skill, plus videos, picture guides and handouts, organized by skill
 
 ## What's in the clinician dashboard
 
-- **Care plans**: set each child's values, which update the caregiver's practice steps
+- **Care plans**: set each child's values and choose which skills the family needs (for example inline suctioning or a Bivona vs. Shiley tube); the caregiver's app updates to match
 - **Practice summaries**: see what caregivers practiced, which steps they found hard, and their confidence
 - **Questions**: reply to caregiver questions
-- **Ready-for-home sign-off**: sign off each caregiver on each skill
+- **Ready-for-home sign-off**: Sim and bedside checks for each caregiver on each skill, then sign-off
+- **Training content**: review the caregiver-facing steps for all seven skills
 
 ## Not built yet
 
 - Real accounts, data storage and messaging (everything runs in the browser)
 - Real voice recognition
+- Pictures for every step (only suctioning has pictures, and some are reused)
 - Library videos and handouts (placeholders)
 - Spanish
