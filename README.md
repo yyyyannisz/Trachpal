@@ -45,6 +45,12 @@ Each file is self-contained. Open it in a browser, or use the GitHub Pages link 
 
 - Real accounts, data storage and messaging (everything runs in the browser)
 - Real voice recognition
-- Pictures for every step (only suctioning has pictures, and some are reused)
+- Approved pictures for every step (suctioning uses placeholder photos and drawings; the other skills have none yet)
 - Library videos and handouts (placeholders)
 - Spanish
+
+## Image credits
+
+- Step 1 photo: British Columbia Institute of Technology, *Clinical Procedures for Safer Patient Care*, CC BY 4.0
+- Step 7 photo: © AboutKidsHealth.ca
+- Other step photos are placeholders for this prototype and will be replaced with the care team's approved images.
